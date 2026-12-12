@@ -1,0 +1,14 @@
+name = "fp2-cbrt-lean"
+version = "0.1.0"
+defaultTargets = ["Fp2Cbrt"]
+
+[leanOptions]
+warningAsError = true
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.36.0"
+
+[[lean_lib]]
+name = "Fp2Cbrt"
