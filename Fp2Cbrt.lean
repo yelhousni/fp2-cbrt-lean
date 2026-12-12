@@ -1,10 +1,9 @@
 module
 
+public import Fp2Cbrt.Fast
+public import Fp2Cbrt.Obstruction
 public import Fp2Cbrt.NormRoot
 public import Fp2Cbrt.Torus
-public import Mathlib.Algebra.Ring.Equiv
-public import Mathlib.Algebra.Field.Basic
-import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
 
 public section
@@ -16,19 +15,6 @@ theorem norm_mul_coords {R : Type*} [CommRing R] (c a b d e : R) :
     (a * d - c * b * e) ^ 2 + c * (a * e + b * d) ^ 2 =
       (a ^ 2 + c * b ^ 2) * (d ^ 2 + c * e ^ 2) := by
   ring
-
-/-- Recovery in Algorithm 1: given a cube root `m` of the norm and a cube root `γ`
-of the torus projection, `x * conj γ / m` is a cube root of `x`. The base-field
-value `m` is viewed in the extension. No particular choice of cube root is needed. -/
-theorem recover_cube {E : Type*} [Field E] (conj : E ≃+* E)
-    (hinv : Function.Involutive conj) {x m γ : E} (hx : x ≠ 0)
-    (hm : m ^ 3 = x * conj x) (hγ : γ ^ 3 = x / conj x) :
-    (x * conj γ / m) ^ 3 = x := by
-  have hc : conj γ ^ 3 = conj x / x := by
-    simpa only [map_pow, map_div₀, hinv x] using congrArg conj hγ
-  have hx' : conj x ≠ 0 := fun h => hx (conj.injective (h.trans (map_zero conj).symm))
-  rw [div_pow, mul_pow, hc, hm]
-  field_simp [hx, hx']
 
 section QuadraticField
 
@@ -44,12 +30,8 @@ variable [Fact p.Prime] [Fact (¬ IsSquare (-c))]
 /-- Specialize abstract recovery to the actual conjugation and a *base-field* norm root. -/
 theorem recover_fp2 {x γ : Fp2 p c} {m : ZMod p} (hx : x ≠ 0)
     (hm : m ^ 3 = x.norm) (hγ : γ ^ 3 = x / star x) :
-    (x * star γ / algebraMap (ZMod p) (Fp2 p c) m) ^ 3 = x := by
-  refine recover_cube (E := Fp2 p c) (x := x) (γ := γ)
-    (m := algebraMap (ZMod p) (Fp2 p c) m) QuadraticAlgebra.starAlgEquiv.toRingEquiv
-    (fun y => star_star y) hx ?_ hγ
-  change (algebraMap (ZMod p) (Fp2 p c) m) ^ 3 = x * star x
-  rw [← map_pow, hm, QuadraticAlgebra.algebraMap_norm_eq_mul_star]
+    (x * star γ / algebraMap (ZMod p) (Fp2 p c) m) ^ 3 = x :=
+  recover_quadratic hx hm hγ
 
 /-- The direct-power reference algorithm for `p ≡ 7 (mod 9)`. Completeness needs that
 congruence; checking the candidate before returning it guarantees soundness regardless. -/
