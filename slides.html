@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light"><title>When does a cube root need correction? · Lean 4</title>
+<style>
+:root{--paper:#f8f6ef;--ink:#142c38;--soft:#49616a;--blue:#125c73;--red:#a53d24;--line:#babeb2;--wash:#e6ece6;--serif:Georgia,'Times New Roman',serif;--mono:ui-monospace,'SFMono-Regular',Consolas,monospace;--sans:system-ui,-apple-system,sans-serif}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:clamp(16px,1.55vw,25px)/1.43 var(--sans)}main{max-width:1440px;margin:auto}.slide{padding:clamp(22px,4vh,48px) clamp(20px,7vw,100px);min-height:calc(100vh - 64px);display:flex;flex-direction:column;justify-content:center;gap:clamp(12px,2.4vh,25px)}.slide[hidden],.notes{display:none}.kicker,.label,.source,nav,#status{font-family:var(--mono)}.kicker{display:flex;align-items:center;gap:14px;color:var(--blue);font-size:.65em;letter-spacing:.12em;text-transform:uppercase;font-weight:700}.kicker:before{content:'';width:46px;border-top:3px solid var(--red)}h1,h2,h3,p,pre,figure,blockquote{margin:0}h1,h2,h3{font:normal 1em/1.07 var(--serif);letter-spacing:-.035em}h1{font-size:clamp(44px,6.7vw,101px);max-width:16ch}h2{font-size:clamp(37px,4.3vw,69px);max-width:26ch}h3{font-size:1.4em;line-height:1.2}p{max-width:70ch}.lead{font-size:1.22em;max-width:55ch}.blue{color:var(--blue)}.red{color:var(--red)}.label{font-size:.65em;text-transform:uppercase;color:var(--blue);letter-spacing:.09em;font-weight:700}.math{font-family:var(--serif);font-variant-numeric:lining-nums}.equation{font-family:var(--serif);font-size:clamp(25px,3.25vw,52px);line-height:1.3;letter-spacing:-.025em}.equation.small{font-size:clamp(21px,2.4vw,37px)}.bar{text-decoration:overline}.strip{border-left:4px solid var(--blue);background:var(--wash);padding:.65em 1em}.cols{display:grid;grid-template-columns:1fr 1fr;gap:clamp(14px,3.2vw,48px)}.cols>div{border-top:1px solid var(--line);padding-top:.62em;min-width:0}.cols p,.cols h3{margin-top:.25em}.source{font-size:.66em;color:var(--soft);margin-top:.5em;line-height:1.5}a{color:var(--blue);text-decoration-thickness:1px;text-underline-offset:.16em}.source a{display:inline-block}pre{font:clamp(14px,1.55vw,25px)/1.55 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;padding:.85em 1em;border-left:4px solid var(--blue);background:var(--wash)}code{font-family:var(--mono);font-size:.90em}.kw{color:var(--blue);font-weight:700}.step{display:grid;grid-template-columns:2em 1fr;gap:.5em;align-items:baseline;border-top:1px solid var(--line);padding:.48em 0}.num{font:normal 1.35em var(--serif);color:var(--red)}.step b{color:var(--blue)}table{border-collapse:collapse;width:100%;font-size:.91em;text-align:left}td,th{padding:.52em .55em;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--blue);font-size:.83em}td:first-child{font-weight:700}.verdict{font:italic clamp(22px,2.7vw,44px)/1.25 var(--serif);color:var(--blue)}.hero{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,.9fr);align-items:center;gap:2%}.hero svg{width:100%;height:auto}.hero svg text{font:16px var(--mono);fill:var(--blue)}.hero .lead{margin-top:1em}.over{border-top:1px solid var(--line);padding-top:.6em}.controlbar{position:sticky;bottom:0;background:var(--paper);border-top:1px solid var(--line);z-index:2}.progress{position:absolute;top:-2px;height:3px;background:var(--red);width:0}.controls{max-width:1440px;margin:auto;min-height:60px;padding:8px clamp(12px,5vw,72px);display:flex;align-items:center;gap:.7em;font-size:14px}#status{margin-right:auto;color:var(--soft)}button{border:1px solid var(--line);border-radius:4px;color:var(--ink);background:transparent;padding:8px 12px;font:inherit;cursor:pointer}button:hover:enabled{background:var(--wash)}button:disabled{opacity:.38;cursor:default}button:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}dialog{background:var(--paper);color:var(--ink);border:1px solid var(--soft);max-width:min(650px,90vw);padding:1.4em}dialog::backdrop{background:#142c3899}dialog p{margin:.7em 0}dialog h2{font-size:1.5em}.foot{font-size:.8em;color:var(--soft)}sup,sub{line-height:0}noscript{display:block;padding:1em}.controlbar:not(.ready){display:none}
+@media(max-width:750px){.slide{min-height:calc(100svh - 55px);gap:15px}.hero{grid-template-columns:1fr}.hero svg{max-width:200px;margin:auto}.cols{grid-template-columns:1fr;gap:10px}.kicker{font-size:11px}.controls{min-height:52px;gap:5px}.controls button{padding:7px 9px}.source{font-size:12px}.foot{font-size:14px}td,th{padding:.42em .3em}}
+@media print{@page{size:320mm 180mm;margin:0}body{background:white;font-size:18pt;print-color-adjust:exact;-webkit-print-color-adjust:exact}main{max-width:none}.slide,.slide[hidden]{display:flex;height:180mm;min-height:0;padding:11mm 20mm;gap:5mm;break-after:page}.slide:last-child{break-after:auto}.controlbar,dialog,noscript{display:none!important}.cols{grid-template-columns:1fr 1fr}.hero{grid-template-columns:1.7fr .9fr}.hero svg{max-width:100%}h1{font-size:64pt}h2{font-size:40pt}pre{font-size:15pt}.source{font-size:11pt}}
+</style>
+</head>
+<body>
+<noscript>Reading mode: all slides appear below. Enable JavaScript for keyboard navigation and speaker notes.</noscript>
+<main>
+<section class="slide" id="opening"><div class="kicker">Finite fields / Lean 4</div>
+<div class="hero"><div><h1>When does a cube root need correction?</h1><p class="lead">A machine-checked answer for the norm-one torus in a quadratic finite field.</p></div>
+<svg viewBox="0 0 300 300" role="img" aria-label="Schematic of cubing an element gamma on the norm-one torus to obtain alpha"><circle cx="148" cy="145" r="98" fill="none" stroke="#a6b7af" stroke-width="2"/><path d="M 230 91 A 98 98 0 0 1 149 243" fill="none" stroke="#125c73" stroke-width="4"/><path d="m 158 237 -10 6 11 4" fill="none" stroke="#125c73" stroke-width="3"/><circle cx="230" cy="91" r="7" fill="#a53d24"/><circle cx="148" cy="243" r="7" fill="#125c73"/><text x="242" y="91">γ</text><text x="164" y="266">α = γ³</text><text x="101" y="151">N(γ) = 1</text></svg></div>
+<p class="source"><a href="https://ia.cr/2026/392" target="_blank" rel="noopener">Paper: Fast cube roots in Fp2 via the algebraic torus</a> · Lean development at d1fba18</p>
+<aside class="notes">Open with the question, not a tour of the repository. A final check can tell us whether a proposed root is correct. What it cannot tell us is whether rejecting a candidate means there was no root. That is the interesting claim to formalize.</aside></section>
+
+<section class="slide" id="contract"><div class="kicker">01 / The claim</div><h2>Checking a root is not enough.</h2>
+<p>Algorithm 1 returns a root or reports that there is none. In Lean these are <code>some z</code> and <code>none</code>.</p>
+<pre><span class="kw">sound</span>    : root x = some z → z ^ 3 = x
+<span class="kw">complete</span> : IsCube x → ∃ z, root x = some z</pre>
+<p class="equation small">IsCube(x) means ∃ y, y³ = x. Zero counts.</p>
+<p class="verdict">A function that always returns <code>none</code> passes the first line and fails the second.</p>
+<p class="source"><a href="Fp2Cbrt/Reduction.lean" data-lines="L11-L28">Reduction.lean · RootSpec, none_iff</a> / Paper: Algorithm 1, output</p>
+<aside class="notes">These are the fields of RootSpec, with implicit binders omitted on the slide. Soundness plus completeness makes failure equivalent to nonexistence. Root selection is intentionally unspecified: there is no obligation to return an original witness. A brute-force search would also pass, so we must later inspect the executable function the theorem names.</aside></section>
+
+<section class="slide" id="reduction"><div class="kicker">02 / The reduction</div><h2>One extension-field root from two independent roots.</h2>
+<p>Let K = 𝔽<sub>q</sub>, L = K[u]/(u² + c), with −c nonsquare. For nonzero x ∈ L, write <span class="bar">x</span> for its conjugate.</p>
+<div class="cols"><div><div class="label">In the base field K</div><p class="equation small">n = x<span class="bar">x</span>, &nbsp; m³ = n</p></div><div><div class="label">In the norm-one torus T</div><p class="equation small">α = x/<span class="bar">x</span>, &nbsp; γ³ = α</p></div></div>
+<div class="strip"><div class="label">Recovery</div><p class="equation">z = x<span class="bar">γ</span>/m</p><p class="math">z³ = x³ · (<span class="bar">x</span>/x) / (x<span class="bar">x</span>) = x.</p></div>
+<p>Conversely, if x = y³, then N(y) and y/<span class="bar">y</span> supply the two witnesses. The reduction itself needs no congruence condition.</p>
+<p class="source"><a href="Fp2Cbrt/Reduction.lean" data-lines="L41-L84">Reduction.lean · recover_cube, cube_iff_norm_and_torus</a></p>
+<aside class="notes">The model covers odd characteristic, including characteristic three; the chosen nonsquare presentation is not a characteristic-two model. In the reverse direction m and γ need not be chosen to match a particular y. Conjugate γ³ = x/x̄ to get γ̄³ = x̄/x. This is precisely why a final correction is unnecessary once both subroots are genuine.</aside></section>
+
+<section class="slide" id="boundary"><div class="kicker">03 / The sharp boundary</div><h2>Invert 3 on the cubes, not on the whole torus.</h2>
+<p>The torus is cyclic of order q + 1. Its subgroup of cubes has order</p>
+<div class="strip"><p class="equation">M = (q + 1) / gcd(3, q + 1).</p></div>
+<div class="cols"><div><div class="label">When 9 ∤ q + 1</div><p>Choose 3e ≡ 1 mod M. On cubic inputs α<sup>M</sup> = 1, so <b>(α<sup>e</sup>)³ = α</b>.</p></div><div><div class="label red">When 9 ∣ q + 1</div><p>Take t of order 9. The cube t³ has order 3. Every power of t³ cubes to 1, <b>never to t³</b>.</p></div></div>
+<p class="verdict">One exponent works on every torus cube exactly when q ≢ 8 mod 9.</p>
+<p class="source"><a href="Fp2Cbrt/UniformTorus.lean" data-lines="L10-L28">torusExponent_modEq</a> · <a href="Fp2Cbrt/Obstruction.lean" data-lines="L40-L78">torus_fixed_exponent_iff</a></p>
+<aside class="notes">Contrast an impossibility theorem with an unimplemented case. We rule out fixed powers, not arbitrary algorithms. For q ≡ 2 mod 3, division by three reduces the modulus to (q+1)/3. When that modulus is still divisible by three, a correction or a different extraction method is needed.</aside></section>
+
+<section class="slide" id="example"><div class="kicker">04 / A worked example</div><h2>The q ≡ 2 mod 3 case, by hand.</h2>
+<p>Take K = 𝔽₁₁ and u² = −1. Feed the algorithm <b>x = 9 + 2u</b>; all arithmetic below is modulo 11.</p>
+<div><div class="step"><span class="num">1</span><div><b>Norm root.</b> n = 9² + 2² = 8. The unique base root is m = 2.</div></div>
+<div class="step"><span class="num">2</span><div><b>Torus root.</b> α = x²/n = −u. The torus has order 12, but its cubes have order dividing 4. Choose e = 3, since 3·3 ≡ 1 mod 4. Then γ = (−u)³ = u.</div></div>
+<div class="step"><span class="num">3</span><div><b>Recover.</b> z = (9 + 2u)(−u)/2 = 1 + u.</div></div></div>
+<p class="equation small">Check: (1 + u)³ = −2 + 2u = 9 + 2u.</p>
+<p class="source"><a href="examples/Classes.lean" data-lines="L11-L36">Classes.lean · exhaustive check includes all 121 inputs over 𝔽₁₁²</a></p>
+<aside class="notes">Pause after giving the torus order: 3 has no inverse modulo 12. The worked example succeeds because we work in the cube subgroup, of order 4. For the projection, x² = 3u modulo 11 and 8⁻¹ = 7, so x²/n = 21u = −u. This example takes the main path: neither coordinate vanishes.</aside></section>
+
+<section class="slide" id="cases"><div class="kicker">05 / Two different sources of correction</div><h2>“No correction” needs a qualifier.</h2>
+<table><thead><tr><th>q mod 9</th><th>Base-field root</th><th>Torus root</th></tr></thead><tbody>
+<tr><td>4, 7</td><td>Fixed power on cubes; fused with inverses</td><td>Fixed power</td></tr>
+<tr><td>2, 5</td><td>Unique root by exponent (2q − 1)/3</td><td>Fixed power on torus cubes</td></tr>
+<tr><td>1</td><td>Supply a correct base-field routine</td><td>Fixed power; no final adjustment</td></tr>
+<tr><td>8</td><td>Unique root by exponent (2q − 1)/3</td><td>No fixed power on all torus cubes</td></tr></tbody></table>
+<p>Example: in 𝔽₁₉, 4³ = 7 but 7³ = 1. No power of 7 is a cube root of 7. The obstruction here is in the <b>base field</b>.</p>
+<p class="foot">Table: odd q, characteristic ≠ 3. In characteristic 3, cubing is Frobenius; the Lean base helper uses n<sup>q/3</sup>.</p>
+<p class="source"><a href="Fp2Cbrt/Fast.lean" data-lines="L19-L34">powerBaseRoot_spec</a> · <a href="Fp2Cbrt/Fast.lean" data-lines="L77-L87">correctionFreeCbrt_spec</a></p>
+<aside class="notes">The fully instantiated algorithm needs both 9 ∤ q−1 and 9 ∤ q+1. Outside characteristic three these are the four classes 2, 4, 5, 7 modulo nine. A final equality check is not a correction: it either accepts the candidate unchanged or rejects it.</aside></section>
+
+<section class="slide" id="ladder"><div class="kicker">06 / Verifying the fast path</div><h2>Why carry two traces?</h2>
+<p>The reference computes γ = α<sup>e</sup> in L. The fast path processes exponent bits in K. After a prefix k, Lean proves the two registers hold</p>
+<div class="strip"><p class="equation small">(v, w) = (Tr(α<sup>k</sup>), Tr(α<sup>k+1</sup>)).</p></div>
+<div class="cols"><div><div class="label">Append a 0 bit</div><p class="equation small">(v² − 2, vw − τ)</p></div><div><div class="label">Append a 1 bit</div><p class="equation small">(vw − τ, w² − 2)</p></div></div>
+<p>Here τ = Tr(α). The first trace alone cannot distinguish γ from its conjugate. The adjacent trace recovers the missing coordinate off the axes. <b>The proved output is γ itself, not just its trace.</b></p>
+<p class="source"><a href="Fp2Cbrt/Lucas.lean" data-lines="L13-L49">lucasPair_trace</a> · <a href="Fp2Cbrt/Lucas.lean" data-lines="L94-L99">fastGamma</a> · <a href="Fp2Cbrt/Lucas.lean" data-lines="L140-L146">fastGamma_eq_pow</a></p>
+<aside class="notes">The fast path is not merely specified to return a good root. There is an actual bit-halving recursion, with the e=0 and e=1 initial states. The adjacent trace is Tr(αγ); away from zero coordinates it supplies the second coordinate of γ. Axis dispatch also handles zero before the inversion-free recovery formulas are used.</aside></section>
+
+<section class="slide" id="lean"><div class="kicker">07 / The machine-checked statement</div><h2>Read the hypothesis before the conclusion.</h2>
+<pre><span class="kw">theorem</span> fastCbrt_spec [hns : Fact (¬ IsSquare (-c))]
+    (hq : ¬ 9 ∣ q + 1) {base : K → Option K}
+    (hb : RootSpec base) : <strong>RootSpec (fastCbrt (c := c) base)</strong></pre>
+<p>The input assumption <code>hb</code> concerns only K. The conclusion concerns the <em>executable</em> optimized algorithm on L.</p>
+<div class="cols"><div><div class="label">q ≡ 4, 7 mod 9</div><p>On the main path one fused exponent supplies m, n⁻¹ and U⁻¹. Lean proves all three postconditions.</p></div><div><div class="label">Other admissible classes</div><p>Use <code>base n</code> and ordinary inverses. The verified Lucas and recovery steps are unchanged.</p></div></div>
+<p class="source"><a href="Fp2Cbrt/Fast.lean" data-lines="L36-L75">Fast.lean · fastCbrt and its theorem</a> · <a href="Fp2Cbrt/BaseField.lean" data-lines="L48-L58">fusedExp</a></p>
+<aside class="notes">Read q as Fintype.card K. The finite-field and decidable-equality parameters are in the surrounding Lean section. The axes call the base routine as well. A proof about some algorithm implementing RootSpec would not tell us which algorithm it was; the name fastCbrt in the conclusion is why the body immediately above the theorem belongs in the audit.</aside></section>
+
+<section class="slide" id="audit"><div class="kicker">08 / Auditing an AI-assisted proof</div><h2>Trust the kernel for the proof. Audit the claim.</h2>
+<div><div class="step"><span class="num">1</span><div><b>Read the contract.</b> Does <code>none</code> certify nonexistence? An always-failing implementation must not pass.</div></div>
+<div class="step"><span class="num">2</span><div><b>Read the function.</b> A brute-force search also satisfies <code>RootSpec</code>. Compare <code>axisChecked</code>, <code>fastCbrt</code> and <code>lucasPair</code> to Algorithm 1.</div></div>
+<div class="step"><span class="num">3</span><div><b>Read the assumptions.</b> Who supplies the base root? Which congruences and nonzero denominators are proved rather than assumed?</div></div></div>
+<p class="verdict">AI can propose a tactic. It cannot decide whether we stated the theorem we meant.</p>
+<p class="source"><a href="Fp2Cbrt/Algorithm.lean" data-lines="L64-L94">axisChecked_spec</a> · <a href="Fp2Cbrt/BaseField.lean" data-lines="L121-L138">fusedTable_spec vs. fusedTable_high_spec</a></p>
+<aside class="notes">Working pattern: agree on a lemma statement before asking the assistant for its proof; use the Lean goals to refine the argument; review assumptions separately from the axiom report. A green proof can still be about a weaker algorithm. In particular, the higher-valuation fused lemma gives m₀⁹ = n³, not m₀³ = n.</aside></section>
+
+<section class="slide" id="evidence"><div class="kicker">09 / Evidence and scope</div><h2>One theorem for a family of fields.</h2>
+<p class="lead">For 9 ∤ q + 1, a correct base-field root routine suffices. For 9 ∣ q + 1, fixed-power extraction on the torus is impossible in general.</p>
+<div class="cols"><div><div class="label">What was checked</div><p>Lean 4.36.0 / mathlib. The headline theorems use <code>propext</code>, <code>Classical.choice</code> and <code>Quot.sound</code>; no admitted proofs. Both paths were also checked on every input for q = 3, 5, 7, 11, 13, 19.</p></div><div><div class="label red">What was not checked</div><p>The generated Go, limb arithmetic, constant-time behavior, benchmark timings and the higher-valuation torus correction loop are outside this proof.</p></div></div>
+<pre>lake build
+lake env lean examples/Classes.lean</pre>
+<p class="source"><a href="https://ia.cr/2026/392" target="_blank" rel="noopener">Research paper</a> · <a href="https://github.com/yelhousni/fp2-cbrt-lean/tree/d1fba18" target="_blank" rel="noopener">Proof snapshot</a> · <a href="examples/Classes.lean" data-lines="L11-L36">Exhaustive checks</a></p>
+<aside class="notes">End by separating the universal theorem from the finite tests. The tests independently enumerate the image of cubing and exercise concrete execution, including failure; they are not how the universal theorem is established. A proof connecting the generated Go to this verified function would be a separate result.</aside></section>
+</main>
+<nav class="controlbar" aria-label="Presentation controls"><div class="progress" aria-hidden="true"></div><div class="controls"><span id="status" aria-live="polite"></span><button type="button" id="notesButton" aria-haspopup="dialog" title="Speaker notes (N)">Notes</button><button type="button" id="prev" title="Previous slide (←)" aria-label="Previous slide">←</button><button type="button" id="next" title="Next slide (→)" aria-label="Next slide">→</button></div></nav>
+<dialog id="notesDialog" aria-labelledby="notesTitle"><div class="label">Speaker notes</div><h2 id="notesTitle"></h2><p id="notesText"></p><form method="dialog"><button>Close</button></form></dialog>
+<script>
+(() => {
+ const slides = [...document.querySelectorAll('.slide')];
+ const byId = id => document.getElementById(id);
+ const dialog = byId('notesDialog'); let index = 0;
+ for (const a of document.querySelectorAll('[data-lines]')) {
+   a.href = 'https://github.com/yelhousni/fp2-cbrt-lean/blob/d1fba18/' + a.getAttribute('href') + '#' + a.dataset.lines;
+   a.target = '_blank'; a.rel = 'noopener';
+ }
+ const fromHash = () => Math.max(0, slides.findIndex(s => '#' + s.id === location.hash));
+ function show(i) {
+   index = i; slides.forEach((s,j) => { s.hidden = j !== i; });
+   byId('status').textContent = String(i+1).padStart(2,'0')+' / '+slides.length;
+   byId('prev').disabled = !i; byId('next').disabled = i === slides.length-1;
+   document.querySelector('.progress').style.width = (i+1)*100/slides.length+'%';
+   if (dialog.open) dialog.close(); window.scrollTo(0,0);
+ }
+ function go(i) { if (i >= 0 && i < slides.length && index !== i) location.hash = slides[i].id; }
+ function notes() {
+   if (dialog.open) { dialog.close(); return; }
+   byId('notesTitle').textContent = slides[index].querySelector('h1,h2').textContent;
+   byId('notesText').textContent = slides[index].querySelector('.notes').textContent;
+   dialog.showModal();
+ }
+ byId('prev').onclick = () => go(index-1); byId('next').onclick = () => go(index+1);
+ byId('notesButton').onclick = notes;
+ window.addEventListener('hashchange', () => show(fromHash()));
+ window.addEventListener('keydown', e => {
+   if (e.ctrlKey || e.metaKey || e.altKey) return;
+   if (e.key.toLowerCase() === 'n') { e.preventDefault(); notes(); return; }
+   if (dialog.open) return;
+   if (['ArrowRight','PageDown','ArrowLeft','PageUp','Home','End'].includes(e.key)) {
+     e.preventDefault(); go(e.key==='Home'?0:e.key==='End'?slides.length-1:
+       index+(['ArrowRight','PageDown'].includes(e.key)?1:-1));
+   }
+ });
+ document.querySelector('.controlbar').classList.add('ready'); show(fromHash());
+})();
+</script>
+</body>
+</html>
