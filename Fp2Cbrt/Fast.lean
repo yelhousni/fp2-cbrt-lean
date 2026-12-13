@@ -33,6 +33,27 @@ theorem powerBaseRoot_spec (hq : ¬ 9 ∣ q - 1) (ht : ¬ 9 ∣ q + 1) :
     · have he := baseCandidate_cube (K := K) (by omega) hn
       exact ⟨_, by rw [powerBaseRoot, ite_eq_right h, checkCube, ite_eq_left he]⟩
 
+@[expose] def fastRecover (x : E) (e : ℕ) (n m ni ui : K) : E :=
+  x * star (fastGamma x e n ni ui) * ι (m ^ 2 * ni)
+
+omit [Fintype K] [DecidableEq K] in
+theorem fastRecover_cube [Fact (¬ IsSquare (-c))] (x : E) (e : ℕ) {m : K}
+    (ht : (2 : K) ≠ 0) (hre : x.re ≠ 0) (him : x.im ≠ 0) (hm : m ^ 3 = x.norm)
+    (hγ : ((x / star x) ^ e) ^ 3 = x / star x) :
+    (fastRecover x e x.norm m x.norm⁻¹ (adjacentU x x.norm)⁻¹) ^ 3 = x := by
+  have hx : x ≠ 0 := fun h => hre (h ▸ rfl)
+  have hn : x.norm ≠ 0 := QuadraticAlgebra.norm_eq_zero_iff_eq_zero.not.mpr hx
+  have hm0 : m ≠ 0 := fun h => hn (by simpa [h] using hm.symm)
+  have hi : m ^ 2 * x.norm⁻¹ = m⁻¹ := by rw [← hm]; field_simp
+  rw [fastRecover, fastGamma_eq_pow x _ ht hre him, hi, map_inv₀, ← div_eq_mul_inv]
+  exact recover_quadratic hx hm hγ
+
+omit [DecidableEq K] in
+theorem two_ne_zero_of_nonsquare [hns : Fact (¬ IsSquare (-c))] : (2 : K) ≠ 0 := by
+  intro hh
+  let _ : CharP K 2 := CharTwo.of_one_ne_zero_of_two_eq_zero one_ne_zero hh
+  exact hns.out (FiniteField.isSquare_of_char_two (ringChar.eq K 2) _)
+
 /-- The checked main path uses the single fused exponent exactly where its unadjusted
 output is a norm cube root. In the other classes only the *base-field* root routine
 changes; `fastGamma` is the same binary ladder and adjacent-trace recovery. -/
@@ -42,9 +63,7 @@ changes; `fastGamma` is the same binary ladder and adjacent-trace recovery. -/
     let U := adjacentU x n
     let values := if q % 9 = 4 ∨ q % 9 = 7 then some (fusedTable U n)
       else (base n).map fun m => (m, n⁻¹, U⁻¹)
-    values.map fun (m, ni, ui) =>
-      let γ := fastGamma x (torusExponent q) n ni ui
-      x * star γ * ι (m ^ 2 * ni)
+    values.map fun (m, ni, ui) => fastRecover x (torusExponent q) n m ni ui
 
 /-- Main theorem: for `9 ∤ q+1`, no torus correction or final adjustment is needed. -/
 theorem fastCbrt_spec [hns : Fact (¬ IsSquare (-c))] (hq : ¬ 9 ∣ q + 1)
@@ -54,18 +73,10 @@ theorem fastCbrt_spec [hns : Fact (¬ IsSquare (-c))] (hq : ¬ 9 ∣ q + 1)
   have hx : x ≠ 0 := fun h => hre (h ▸ rfl)
   have hn : x.norm ≠ 0 := QuadraticAlgebra.norm_eq_zero_iff_eq_zero.not.mpr hx
   have hnc := ((quadratic_cube_iff hx).mp hcube).1
-  have ht : (2 : K) ≠ 0 := by
-    intro hh
-    let _ : CharP K 2 := CharTwo.of_one_ne_zero_of_two_eq_zero one_ne_zero hh
-    exact hns.out (FiniteField.isSquare_of_char_two (ringChar.eq K 2) _)
+  have ht := two_ne_zero_of_nonsquare (c := c)
   have hu := adjacentU_ne_zero x ht hre him
-  have lift (m : K) (hm : m ^ 3 = x.norm) :
-      (x * star (fastGamma x (torusExponent q) x.norm x.norm⁻¹ (adjacentU x x.norm)⁻¹) *
-        ι (m ^ 2 * x.norm⁻¹)) ^ 3 = x := by
-    have hm0 : m ≠ 0 := fun h => hn (by simpa [h] using hm.symm)
-    have hi : m ^ 2 * x.norm⁻¹ = m⁻¹ := by rw [← hm]; field_simp
-    rw [fastGamma_eq_pow x _ ht hre him, hi, map_inv₀, ← div_eq_mul_inv]
-    exact recover_quadratic hx hm (uniformTorus_cube hq hx hcube)
+  have lift (m : K) (hm : m ^ 3 = x.norm) := fastRecover_cube x (torusExponent q) ht hre him hm
+    (uniformTorus_cube hq hx hcube)
   by_cases hf : q % 9 = 4 ∨ q % 9 = 7
   · obtain ⟨hi, hui, hm⟩ := fusedTable_spec hf hu hn hnc
     simp only [ite_eq_left hf, Option.map_some, hi, hui]

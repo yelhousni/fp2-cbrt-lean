@@ -90,6 +90,11 @@ private def recipe (q : ℕ) : Recipe :=
   if q % 9 = 7 then ⟨q / 9, 1, 5, 4⟩ else if q % 9 = 4 then ⟨q / 9, 2, 2, 5⟩
   else if q % 27 = 10 then ⟨q / 27, 2, 8, 11⟩ else ⟨q / 27, 1, 17, 10⟩
 
+/-- Standalone table exponentiation, omitting both reciprocal computations. -/
+def tableCandidate (n : K) : K :=
+  let r := recipe (Fintype.card K)
+  n * (n ^ r.h) ^ r.s
+
 /-- The four helper recipes (the last branch is specified for `q ≡ 19 mod 27`). -/
 def fusedTable (U n : K) : K × K × K :=
   let r := recipe (Fintype.card K)
@@ -144,5 +149,26 @@ theorem fusedTable_high_spec (hq : Fintype.card K % 27 = 10 ∨ Fintype.card K %
     have h4 : q % 9 ≠ 4 := by omega
     by_cases h : q % 27 = 10 <;> simp [recipe, h7, h4, h] <;> omega
   exact fusedTable_pow hU hn hc (by decide : 3 ≠ 0) (by tauto) he
+
+private theorem tableCandidate_eq {n : K} (hn : n ≠ 0)
+    (hq : Fintype.card K % 9 = 4 ∨ Fintype.card K % 9 = 7 ∨
+      Fintype.card K % 27 = 10 ∨ Fintype.card K % 27 = 19) :
+    tableCandidate n = (fusedTable 1 n).1 := by
+  rw [fusedTable, fusedExp_eq one_ne_zero hn (recipe_exponents hq)]
+  simp [tableCandidate, pow_succ', pow_mul]
+
+theorem tableCandidate_cube (hq : Fintype.card K % 9 = 4 ∨ Fintype.card K % 9 = 7)
+    {n : K} (hc : ∃ x, x ^ 3 = n) : tableCandidate n ^ 3 = n := by
+  by_cases hn : n = 0
+  · simp [hn, tableCandidate]
+  · rw [tableCandidate_eq hn (by tauto)]
+    exact (fusedTable_spec hq one_ne_zero hn hc).2.2
+
+theorem tableCandidate_ninth (hq : Fintype.card K % 27 = 10 ∨ Fintype.card K % 27 = 19)
+    {n : K} (hc : ∃ x, x ^ 3 = n) : tableCandidate n ^ 9 = n ^ 3 := by
+  by_cases hn : n = 0
+  · simp [hn, tableCandidate]
+  · rw [tableCandidate_eq hn (by tauto)]
+    exact (fusedTable_high_spec hq one_ne_zero hn hc).2.2
 
 end Fp2Cbrt

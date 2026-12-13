@@ -41,13 +41,13 @@ theorem isCube_embed_iff (a : K) : IsCube (ι a) ↔ IsCube a := by
     exact ⟨ι b, (map_pow ι b 3).symm⟩
 
 /-- Extract the base-field inputs used on the two coordinate axes. -/
-private theorem imaginary_factor (x : E) (hx : x.re = 0) : x = ι (x.im / (-c)) * u ^ 3 := by
+theorem imaginary_factor (x : E) (hx : x.re = 0) : x = ι (x.im / (-c)) * u ^ 3 := by
   have hc : -c ≠ 0 := fun h => (Fact.out (p := ¬ IsSquare (-c))) (h ▸ IsSquare.zero)
   have hc' : c ≠ 0 := neg_ne_zero.mp hc
   ext <;> simp [pow_succ, QuadraticAlgebra.omega, hx]
   field_simp [hc']
 
-private theorem imaginary_axis_iff (x : E) (hx : x.re = 0) :
+theorem imaginary_axis_iff (x : E) (hx : x.re = 0) :
     IsCube x ↔ IsCube (x.im / (-c)) := by
   have hu : u ≠ 0 := by intro h; simpa [QuadraticAlgebra.omega] using congrArg QuadraticAlgebra.im h
   rw [← isCube_embed_iff (c := c)]
