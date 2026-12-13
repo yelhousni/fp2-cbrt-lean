@@ -2,6 +2,7 @@ module
 
 public import Fp2Cbrt.Fast
 public import Fp2Cbrt.PaperAlgorithm
+public import Fp2Cbrt.SingleTrace
 public import Fp2Cbrt.Obstruction
 public import Fp2Cbrt.NormRoot
 public import Fp2Cbrt.Torus

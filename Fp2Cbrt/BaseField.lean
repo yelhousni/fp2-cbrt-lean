@@ -21,6 +21,9 @@ def baseCandidate (n : K) : K :=
   n ^ (if q % 3 = 2 then (2 * q - 1) / 3 else if q % 9 = 4 then
     (2 * q + 1) / 9 else (q + 2) / 9)
 
+theorem baseCandidate_of_two_mod_three (hq : Fintype.card K % 3 = 2) (n : K) :
+    baseCandidate n = n ^ ((2 * Fintype.card K - 1) / 3) := by simp [baseCandidate, hq]
+
 /-- When cubing is bijective, the candidate is its inverse on all elements, including zero. -/
 theorem baseCandidate_unique (hq : Fintype.card K % 3 = 2) (n x : K) :
     x ^ 3 = n ↔ x = baseCandidate n := by
