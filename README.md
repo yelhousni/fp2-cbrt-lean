@@ -1,6 +1,6 @@
-# Fast cube roots in quadratic finite fields
+# fp2-cbrt in Lean 4
 
-Lean 4 formalization of Youssef El Housni’s [*Fast cube roots in Fp² via the algebraic torus*](https://ia.cr/2026/392). The paper reduces cube-root extraction in a quadratic extension to a base-field root of the norm, a Lucas ladder on the norm-one torus, and a recovery step.
+Lean 4 formalization of [*Fast cube roots in Fp² via the algebraic torus*](https://ia.cr/2026/392) (CANS 2026). The paper reduces cube-root extraction in a quadratic extension to a single exponentiation in the base-field and a Lucas ladder on the norm-one torus.
 
 ## What is proved?
 
