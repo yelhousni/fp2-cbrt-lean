@@ -15,7 +15,7 @@
 <section class="slide" id="opening"><div class="kicker">Youssef El Housni · IACR ePrint 2026/392</div>
 <div class="hero"><div><h1 style="font-size:clamp(44px,5.5vw,84px);max-width:20ch">Fast cube roots in 𝔽<sub>p²</sub> via the algebraic torus</h1><p class="lead">The algorithm and a machine-checked proof of its correctness in Lean 4.</p></div>
 <svg viewBox="0 0 300 300" role="img" aria-label="Schematic of cubing an element gamma on the norm-one torus to obtain alpha"><circle cx="148" cy="145" r="98" fill="none" stroke="#a6b7af" stroke-width="2"/><path d="M 230 91 A 98 98 0 0 1 149 243" fill="none" stroke="#125c73" stroke-width="4"/><path d="m 158 237 -10 6 11 4" fill="none" stroke="#125c73" stroke-width="3"/><circle cx="230" cy="91" r="7" fill="#a53d24"/><circle cx="148" cy="243" r="7" fill="#125c73"/><text x="242" y="91">γ</text><text x="164" y="266">α = γ³</text><text x="101" y="151">N(γ) = 1</text></svg></div>
-<p class="source"><a href="https://ia.cr/2026/392" target="_blank" rel="noopener">Paper</a> · <a href="https://github.com/yelhousni/fp2-cbrt" target="_blank" rel="noopener">Go implementation</a> · <a href="Fp2Cbrt/Fast.lean" data-lines="L39-L75">Lean algorithm and theorem</a></p>
+<p class="source"><a href="https://ia.cr/2026/392" target="_blank" rel="noopener">Paper</a> · <a href="https://github.com/yelhousni/fp2-cbrt" target="_blank" rel="noopener">Go implementation</a> · <a href="Fp2Cbrt/PaperAlgorithm.lean" data-lines="L55-L71">Lean algorithm and theorem</a></p>
 <aside class="notes">I will start with the computational problem and the algorithm I published. The key is not the subgroup decomposition itself: it is how to perform the two extractions and reconstruct a root without losing the gain to inversions. Then I will show the theorem about the executable Lean version, including what it says when the algorithm fails.</aside></section>
 
 <section class="slide" id="motivation"><div class="kicker">01 / The computational problem</div><h2>Move the long exponentiation out of the extension field.</h2>
@@ -42,8 +42,8 @@ m, n⁻¹, U⁻¹ ← FusedExp(U, n)
 τ ← 2(x₀² − cx₁²)n⁻¹
 v, w ← LucasPair(τ, e)
 recover γ from v, w; form z = x<span class="bar">γ</span> · (m²n⁻¹); verify z</pre>
-<p class="source"><a href="https://ia.cr/2026/392" target="_blank" rel="noopener">Paper · Algorithm 1</a> · <a href="Fp2Cbrt/Algorithm.lean" data-lines="L64-L94">axisChecked</a> · <a href="Fp2Cbrt/Fast.lean" data-lines="L36-L47">fastCbrt</a></p>
-<aside class="notes">The real axis also handles zero. Return failure if a required base-field root is absent. On the pure imaginary axis, (au)³ = −ca³u, which explains the sign and division. In the main path neither coordinate vanishes, so U is nonzero. The paper gives concrete fused recipes when the 3-adic valuation of p−1 is at most two. For p ≡ 1 mod 9 the paper describes adjustment; the general Lean algorithm uses a supplied correct base-field root there. The next slide follows the unadjusted 7 mod 9 recipe.</aside></section>
+<p class="source"><a href="https://ia.cr/2026/392" target="_blank" rel="noopener">Paper · Algorithm 1</a> · <a href="Fp2Cbrt/PaperAlgorithm.lean" data-lines="L55-L71">algorithm1</a> · <a href="Fp2Cbrt/PaperBase.lean" data-lines="L36-L52">paperFused</a></p>
+<aside class="notes">The real axis also handles zero. On the imaginary axis (au)³ = −ca³u. Off the axes U is nonzero. The paper gives four fused recipes; in two of them the fused candidate needs adjustment. Lean now uses those same recipes and constants rather than calling an external base-field cube-root routine.</aside></section>
 
 <section class="slide" id="fusion"><div class="kicker">04 / The fused addition chain</div><h2>One long power supplies a root and two inverses.</h2>
 <p>Take the p ≡ 7 mod 9 branch. Set <b>w = U³n</b>; if n is a cube then so is w. The chain computes t = w<sup>(p−7)/9</sup>. Everything after t uses small powers.</p>
@@ -69,36 +69,35 @@ recover γ from v, w; form z = x<span class="bar">γ</span> · (m²n⁻¹); veri
 <aside class="notes">This is intentionally a prime from the main branch rather than the extension case. Compute U = −16·8·16 = 16 mod 43; U³n = 2. The reciprocal chain gives w⁻¹=22, from which n⁻¹=27 and U⁻¹=35. To check the two ladder outputs without doing extension-field powering, start at (0,−2) for the leading bit of 1111 and apply the odd update three times. Each gives (0,2). The example illustrates the formulas; the proof is not by enumeration.</aside></section>
 
 <section class="slide" id="lean"><div class="kicker">07 / The machine-checked theorem</div><h2>What Lean proves about the fast algorithm.</h2>
-<pre><span class="kw">theorem</span> fastCbrt_spec [hns : Fact (¬ IsSquare (-c))]
-    (hq : ¬ 9 ∣ q + 1) {base : K → Option K}
-    (hb : RootSpec base) : <strong>RootSpec (fastCbrt (c := c) base)</strong></pre>
-<p>Here q is the size of the base field K; taking K = 𝔽<sub>p</sub> recovers the prime-field setting. Assuming a correct root routine on K, the conclusion is about <b>the executable <code>fastCbrt</code></b> on the quadratic extension.</p>
+<pre><span class="kw">theorem</span> algorithm1_spec (params : PaperParams K) :
+    <strong>RootSpec (algorithm1 (c := c) params)</strong></pre>
+<p>Here K is a finite field and −c is nonsquare. The parameters certify <b>one of the four paper recipes</b>, and supply a primitive ninth root only where adjustment is needed. There is no assumed cube-root routine.</p>
 <div class="cols"><div><div class="label">Soundness</div><p>If it returns <code>some z</code>, then z³ = x.</p></div><div><div class="label">Completeness</div><p>If x has any cube root, the algorithm returns one. Thus <code>none</code> certifies that x is not a cube.</p></div></div>
-<p class="source"><a href="Fp2Cbrt/Fast.lean" data-lines="L39-L75">fastCbrt_spec</a> · <a href="Fp2Cbrt/Reduction.lean" data-lines="L11-L28">RootSpec</a></p>
-<aside class="notes">The theorem is parameterized by a finite field K, its cardinality q and the defining nonsquare −c. The extension is K[u]/(u²+c). The assumption hb is a specification for a routine on K, not an assumption that the extension algorithm works. For the fully instantiated correction-free cases even the base-field obligation is discharged in Lean. The final equality check makes soundness immediate, but says nothing about completeness by itself.</aside></section>
+<p class="source"><a href="Fp2Cbrt/PaperAlgorithm.lean" data-lines="L55-L109">algorithm1_spec</a> · <a href="Fp2Cbrt/Reduction.lean" data-lines="L11-L28">RootSpec</a></p>
+<aside class="notes">The four parameter classes are q ≡ 4,7 mod 9 and q ≡ 10,19 mod 27. Lean proves that valid parameters exist in exactly those classes. A primitive ninth root is a certified precomputed field constant, not an oracle for extracting cube roots. The scalar verification checks the unmodified root first and tries the two correction factors only if necessary.</aside></section>
 
 <section class="slide" id="proof"><div class="kicker">08 / Why no cube is rejected</div><h2>Follow a cubic input through the actual code.</h2>
 <p>Suppose x = y³. The proof may use the witness y; the algorithm never sees it.</p>
 <div><div class="step"><span class="num">1</span><div><b>The subroots exist.</b> N(x) = N(y)³, and x/<span class="bar">x</span> = (y/<span class="bar">y</span>)³ off zero. The axis lemmas handle the inputs for which the main-path denominators vanish.</div></div>
-<div class="step"><span class="num">2</span><div><b>The computed values are the right ones.</b> The fused-helper lemma identifies m, n⁻¹, U⁻¹ in its unadjusted cases. The ladder plus adjacent recovery gives <em>exactly</em> γ = (x/<span class="bar">x</span>)<sup>e</sup>.</div></div>
+<div class="step"><span class="num">2</span><div><b>The computed values are the right ones.</b> The fused helper returns exact inverses. If m₀⁹ = n³, one of m₀, m₀ζ, m₀ζ² cubes to n. The adjacent traces recover <em>exactly</em> γ = (x/<span class="bar">x</span>)<sup>e</sup>.</div></div>
 <div class="step"><span class="num">3</span><div><b>The final check passes.</b> With m³ = N(x) and γ³ = x/<span class="bar">x</span>, the recovery identity proves z³ = x. The code therefore returns <code>some z</code>.</div></div></div>
-<p class="source"><a href="Fp2Cbrt/Algorithm.lean" data-lines="L64-L94">axisChecked_spec</a> · <a href="Fp2Cbrt/Lucas.lean" data-lines="L140-L146">fastGamma_eq_pow</a> · <a href="Fp2Cbrt/Fast.lean" data-lines="L52-L75">composition in Lean</a></p>
-<aside class="notes">The proof connects the slow mathematical description to the operations that actually run. In the both-coordinates-nonzero branch the norms and inverses used by the code are legitimate. In nonfused admissible classes the supplied base routine yields m and the algorithm computes the inverses directly. Nothing requires the computed m to equal N(y); any true base root suffices.</aside></section>
+<p class="source"><a href="Fp2Cbrt/Adjust.lean" data-lines="L48-L68">verifyAndAdjust_complete</a> · <a href="Fp2Cbrt/Lucas.lean" data-lines="L140-L146">fastGamma_eq_pow</a> · <a href="Fp2Cbrt/PaperAlgorithm.lean" data-lines="L67-L109">composition in Lean</a></p>
+<aside class="notes">With ζ of order nine, ζ³ has order three. Multiplication by 1, ζ³ and ζ⁶ enumerates all three cube-error factors. The corrected fused candidate is therefore a genuine norm root, while the two inverse outputs never changed. The same adjustment works for the base-field routines on the axes. After correct recovery, the final check succeeds on its first comparison for cubic inputs.</aside></section>
 
 <section class="slide" id="scope"><div class="kicker">09 / Scope of the theorem</div><h2>Where does the same algorithm work?</h2>
 <p>The torus has order q+1. On cubic inputs the projected element lies in its subgroup of cubes, of order M = (q+1)/gcd(3,q+1). Choose 3e ≡ 1 mod M.</p>
-<table><thead><tr><th>q mod 9</th><th>Verified base-field path</th><th>Torus step</th></tr></thead><tbody><tr><td>4, 7</td><td>Fused root and both inverses on the main path</td><td>Fixed power</td></tr><tr><td>2, 5</td><td>Unique root by exponent (2q−1)/3</td><td>Fixed power on cubes</td></tr><tr><td>1</td><td>Correct base-field routine supplied</td><td>Fixed power</td></tr><tr><td>8</td><td>Base-field cubing is bijective</td><td>No fixed power roots all torus cubes</td></tr></tbody></table>
-<p class="foot">Odd q, characteristic ≠ 3 in the table. The paper’s ninth-root adjustment for q ≡ 1 mod 9 is not the routine instantiated by the generic Lean theorem.</p>
-<p class="source"><a href="Fp2Cbrt/Fast.lean" data-lines="L77-L87">correctionFreeCbrt_spec</a> · <a href="Fp2Cbrt/Obstruction.lean" data-lines="L40-L78">torus_fixed_exponent_iff</a></p>
-<aside class="notes">The paper starts with p ≡ 1 mod 3, then discusses p ≡ 2 mod 3. The Lean theorem unifies the cases with 9 ∤ q+1. At q ≡ 8 mod 9 the torus has an element t of order nine: every power of t³ cubes to one, never to t³. That rules out a fixed exponent, not cube-root algorithms in general. For q ≡ 1 mod 9, the paper's concrete adjustment is distinct from the verified no-torus-correction statement.</aside></section>
+<table><thead><tr><th>q mod 9</th><th>Verified base-field path</th><th>Torus step</th></tr></thead><tbody><tr><td>4, 7</td><td>Algorithm 1: unadjusted fused recipe</td><td>Fixed power</td></tr><tr><td>1</td><td>Algorithm 1: adjusted fused recipe for q ≡ 10, 19 mod 27</td><td>Fixed power</td></tr><tr><td>2, 5</td><td>Extension: unique root by exponent (2q−1)/3</td><td>Fixed power on cubes</td></tr><tr><td>8</td><td>Base-field cubing is bijective</td><td>No fixed power roots all torus cubes</td></tr></tbody></table>
+<p class="foot">Odd q, characteristic ≠ 3 in the table. For q ≡ 1 mod 27, only the generic reduction with a supplied base-field root routine applies.</p>
+<p class="source"><a href="Fp2Cbrt/PaperAlgorithm.lean" data-lines="L18-L31">paperParams_nonempty_iff</a> · <a href="Fp2Cbrt/Obstruction.lean" data-lines="L40-L78">torus_fixed_exponent_iff</a></p>
+<aside class="notes">Do not confuse the two adjustments. The base-field ninth-root adjustment in Algorithm 1 is verified here. At q ≡ 8 mod 9 a torus adjustment would be needed: Lean proves why a fixed exponent fails, not the correctness of Algorithm 2’s Sylow loop.</aside></section>
 
 <section class="slide" id="evidence"><div class="kicker">10 / Results</div><h2>Speed measured in Go. Correctness proved in Lean.</h2>
 <div class="cols"><div><div class="label">Published algorithm</div><p>A fused base-field chain and an adjacent-trace ladder replace direct powering in the quadratic extension. Across six primes, the paper reports <b>1.6–2.3×</b> over direct exponentiation.</p></div><div><div class="label">Machine-checked result</div><p>The Lean fast algorithm returns a root exactly on cubes under its stated hypotheses. The proof covers the coordinate axes, the ladder, the recovery formula and rejection.</p></div></div>
 <p class="foot">Lean 4.36.0 / mathlib. The headline theorem has no admitted proofs. This is not a verification of the Go binary, constant time, or the timings.</p>
 <pre>lake build
-lake env lean examples/Classes.lean</pre>
-<p class="source"><a href="https://ia.cr/2026/392" target="_blank" rel="noopener">Paper</a> · <a href="https://github.com/yelhousni/fp2-cbrt" target="_blank" rel="noopener">Go code</a> · <a href="Fp2Cbrt/Fast.lean" data-lines="L39-L87">Lean theorem</a> · <a href="examples/Classes.lean" data-lines="L11-L36">Executable checks</a></p>
-<aside class="notes">The proof is for all fields satisfying the assumptions, not just the benchmark primes. The example suite independently checks all inputs for q = 3, 5, 7, 11, 13 and 19. The axiom audit of the headline theorems reported propext, Classical.choice and Quot.sound. The timings belong to the paper; no equivalence proof connects the Lean source to the compiled Go implementation.</aside></section>
+lake env lean examples/Algorithm1.lean</pre>
+<p class="source"><a href="https://ia.cr/2026/392" target="_blank" rel="noopener">Paper</a> · <a href="https://github.com/yelhousni/fp2-cbrt" target="_blank" rel="noopener">Go code</a> · <a href="Fp2Cbrt/PaperAlgorithm.lean" data-lines="L55-L109">Lean theorem</a> · <a href="examples/Algorithm1.lean" data-lines="L37-L64">Executable checks</a></p>
+<aside class="notes">The generic proof covers every field in the four parameter classes. For a separate executable check, enumerate every input over q = 7, 13, 19 and 37; exercise both nontrivial correction factors in each adjusted recipe. The theorem uses only the standard Lean axioms. A proof connecting the generated Go to this field-level algorithm remains separate.</aside></section>
 </main>
 <nav class="controlbar" aria-label="Presentation controls"><div class="progress" aria-hidden="true"></div><div class="controls"><span id="status" aria-live="polite"></span><button type="button" id="notesButton" aria-haspopup="dialog" title="Speaker notes (N)">Notes</button><button type="button" id="prev" title="Previous slide (←)" aria-label="Previous slide">←</button><button type="button" id="next" title="Next slide (→)" aria-label="Next slide">→</button></div></nav>
 <dialog id="notesDialog" aria-labelledby="notesTitle"><div class="label">Speaker notes</div><h2 id="notesTitle"></h2><p id="notesText"></p><form method="dialog"><button>Close</button></form></dialog>
@@ -108,7 +107,7 @@ lake env lean examples/Classes.lean</pre>
  const byId = id => document.getElementById(id);
  const dialog = byId('notesDialog'); let index = 0;
  for (const a of document.querySelectorAll('[data-lines]')) {
-   a.href = 'https://github.com/yelhousni/fp2-cbrt-lean/blob/d1fba18/' + a.getAttribute('href') + '#' + a.dataset.lines;
+   a.href = 'https://github.com/yelhousni/fp2-cbrt-lean/blob/db0263f06b/' + a.getAttribute('href') + '#' + a.dataset.lines;
    a.target = '_blank'; a.rel = 'noopener';
  }
  const fromHash = () => Math.max(0, slides.findIndex(s => '#' + s.id === location.hash));
